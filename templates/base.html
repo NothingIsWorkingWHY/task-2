@@ -8,24 +8,14 @@
     <title>{% block title %}{% endblock %}</title>
     <!-- link to tailwind -->
     <script src="https://cdn.tailwindcss.com"></script>
+    <script src="{{ url_for('static', filename='tailwind.config.js') }}"></script>
 </head>
-<style>
-    body.high-contrast {
-        background: white;
-        color: black;
-    }
-
-    body.dark-mode {
-        background: #111827;
-        color: white;
-    }
-</style>
-<body class="bg-[#ffffff]">
-    <header class="bg-[#04FF00]">
+<body id="page" class="bg-tokaWhite text-black">
+    <header id="page-header" class="bg-tokaGreen text-white border border-black py-4">
         <h1 class="text-3xl font-bold text-center py-4">ToKa Fitness {% block header %}{% endblock %}</h1>
     </header>
     <!-- navigation bar for the website with links to other pages -->
-    <nav class="w-full bg-white shadow-md px-8 py-4"> 
+    <nav id="page-nav" class="w-full bg-white shadow-md px-8 py-4 border border-black"> 
         <div class="max-w-7xl mx-auto flex items-center justify-between"> 
             <div class="flex items-center space-x-8"> 
                 <a href="{{ url_for('index') }}" class="text-gray-700 hover:text-blue-600 font-medium transition">Home</a> 
@@ -44,7 +34,7 @@
     <section class="container mx-auto py-8 flex justify-center items-center">
         {% block content %}{% endblock %}
     </section>
-    <div class="container mx-auto px-8 py-4">
+    <div class="container mx-auto px-8 py-4 border border-black">
         <form id="accessibility-form">
             <label for="accessibility">Choose setting:</label>
             <select id="accessibility" name="accessibility">
@@ -56,27 +46,46 @@
     </div>
     <script>
         const select = document.getElementById("accessibility");
+        const page = document.getElementById("page");
+        const header = document.getElementById("page-header");
+        const nav = document.getElementById("page-nav");
+
         const savedSetting = localStorage.getItem("accessibility") || "normal";
 
-        select.value = savedSetting;
-
         function applySetting(setting) {
-            document.body.classList.remove("high-contrast", "dark-mode");
+            page.classList.remove(
+                "bg-tokaWhite", "bg-black", "bg-gray-900",
+                "text-black", "text-white"
+            );
 
-            if (setting === "contrast") {
-                document.body.classList.add("high-contrast");
-            } else if (setting === "dark") {
-                document.body.classList.add("dark-mode");
+            header.classList.remove("bg-tokaGreen", "bg-black", "bg-white", "text-black", "text-white");
+            nav.classList.remove("bg-white", "bg-black", "bg-gray-900", "text-gray-700", "text-white");
+
+            if (setting === "dark") {
+                page.classList.add("bg-gray-900", "text-white");
+                header.classList.add("bg-black", "text-white");
+                nav.classList.add("bg-gray-900", "text-white");
+            } else if (setting === "contrast") {
+                page.classList.add("bg-white", "text-black");
+                header.classList.add("bg-white", "text-black");
+                nav.classList.add("bg-white", "text-black");
+            } else {
+                page.classList.add("bg-tokaWhite", "text-black");
+                header.classList.add("bg-tokaGreen", "text-black");
+                nav.classList.add("bg-white", "text-gray-700");
             }
         }
 
+        select.value = savedSetting;
         applySetting(savedSetting);
 
         select.addEventListener("change", (event) => {
             const setting = event.target.value;
+
             localStorage.setItem("accessibility", setting);
             applySetting(setting);
         });
     </script>
 </body>
 </html>
+
