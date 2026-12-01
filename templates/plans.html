@@ -5,7 +5,20 @@
 {% block header %}Plans{% endblock %}
 <!-- users can save custom plans here -->
 {% block content %}
-    <div class="container mx-auto px-4 py-8 rounded-lg shadow-md bg-white">
-        <h1>Welcome to the plans page where you can plan how you will stop being a fattass :D </h1>
-    </div>
+    <table>
+        <tr><th>Day</th><th>Workout</th></tr>
+        {% for day in ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"] %}
+            <tr>
+                <td>{{ day }}</td>
+                <td>
+                    <select name="workout_{{ day|lower }}">
+                        <option value="">Choose a workout</option>
+                        <option value="running">Running</option>
+                        <option value="weights">Weight training</option>
+                        <option value="yoga">Yoga</option>
+                    </select>
+                </td>
+            </tr>
+        {% endfor %}
+    </table>
 {% endblock %}

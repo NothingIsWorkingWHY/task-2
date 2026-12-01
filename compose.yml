@@ -2,7 +2,7 @@ services:
   db:
     image: mariadb:11
     container_name: toka_db
-    restart: unless_stopped
+    restart: unless-stopped
     env_file: .env
     ports:
       - "3306:3306"
@@ -36,5 +36,5 @@ services:
      - db
   
 
-  volumes:
-    toka_date:
+volumes:
+  toka_data:

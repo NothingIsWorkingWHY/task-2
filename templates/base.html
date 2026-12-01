@@ -22,8 +22,10 @@
                 <a href="{{ url_for('memberships') }}" class="text-gray-700 hover:text-blue-600 font-medium transition">Purchase Membership</a> 
             </div> 
             <div class="flex items-center space-x-4"> 
+                {% if not session.get('user_id') %}
                 <a href="{{ url_for('login') }}" class="text-gray-700 hover:text-blue-600 font-medium transition"> Login</a> 
                 <a href="{{ url_for('signup') }}" class="bg-blue-600 text-white px-5 py-2 rounded-lg font-medium hover:bg-blue-700 transition"> Sign Up</a> 
+                {% endif %}
             </div> 
         </div> 
     </nav> 
@@ -34,7 +36,7 @@
     <settings class="container w-[100px] h-[100px] relative">
         <div class="absolute right-0 bottom-0">
             <form action="accessibility_settings">
-                <label for="ccessibilty">Choose setting:</label>
+                <label for="accessibilty">Choose setting:</label>
                 <select id="accessibility" name="accessibility">
                     <option value="normal">Normal</option>
                     <option value="contrast">High Contrast</option>
