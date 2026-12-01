@@ -90,6 +90,10 @@ def plans():
 def memberships():
     return render_template('memberships.html')
 
+@app.route('/social')
+def social():
+    return render_template('social.html')
+
 @app.route('/purchase')
 def purchase():
     return render_template('purchase.html')

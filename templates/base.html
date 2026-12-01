@@ -21,6 +21,7 @@
                 <a href="{{ url_for('index') }}" class="text-gray-700 hover:text-blue-600 font-medium transition">Home</a> 
                 <a href="{{ url_for('plans') }}" class="text-gray-700 hover:text-blue-600 font-medium transition">Custom Plans</a> 
                 <a href="{{ url_for('memberships') }}" class="text-gray-700 hover:text-blue-600 font-medium transition">Purchase Membership</a> 
+                <a href="{{ url_for('social') }}" class="text-gray-700 hover:text-blue-600 font-medium transition">Fitness Chat</a>
             </div> 
             <div class="flex items-center space-x-4"> 
                 {% if not session.get('user_id') %}
