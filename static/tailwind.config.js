@@ -4,6 +4,7 @@ tailwind.config = {
       colors: {
         tokaGreen: "#04FF00",
         tokaWhite: "#FFFFFF",
+        tokaButton: "#0000ff",
       },
     },
   },
