@@ -139,9 +139,13 @@ def memberships():
 def social():
     return render_template('social.html')
 
-@app.route('/purchase')
-def purchase():
-    return render_template('purchase.html')
+@app.route('/guides')
+def guides():
+    return render_template('guides.html')
+
+@app.route('/test')
+def test():
+    return render_template('test.html')
 
 @app.route("/logout", methods=["POST"])
 def logout():
