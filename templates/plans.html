@@ -3,22 +3,56 @@
 {% block title %}Plans{% endblock %}
 
 {% block header %}Plans{% endblock %}
-<!-- users can save custom plans here -->
+
 {% block content %}
-    <table>
-        <tr><th>Day</th><th>Workout</th></tr>
-        {% for day in ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"] %}
-            <tr>
-                <td>{{ day }}</td>
-                <td>
-                    <select name="workout_{{ day|lower }}">
-                        <option value="">Choose a workout</option>
-                        <option value="running">Running</option>
-                        <option value="weights">Weight training</option>
-                        <option value="yoga">Yoga</option>
-                    </select>
-                </td>
-            </tr>
-        {% endfor %}
-    </table>
+    <div class="mx-4 w-full max-w-4xl rounded-lg bg-white p-6 shadow-md">
+        <h2 class="mb-2 text-2xl font-bold">Your weekly plan</h2>
+        <p class="mb-6 text-gray-600">
+            {% if plan %}
+                Edit your plan below. Saving will update it.
+            {% else %}
+                Choose a workout for each day to create your plan.
+            {% endif %}
+        </p>
+
+        <form action="{{ url_for('plans') }}" method="post">
+            <label for="plan-name" class="mb-2 block font-semibold">Plan name</label>
+            <input id="plan-name" name="name" type="text" maxlength="100" required
+                   value="{{ plan.name if plan else '' }}" placeholder="e.g. My weekly routine"
+                   class="mb-6 w-full rounded border border-gray-300 px-3 py-2">
+
+            <div class="overflow-x-auto">
+                <table class="w-full border-collapse text-left">
+                    <thead>
+                        <tr class="border-b border-gray-300">
+                            <th scope="col" class="px-3 py-2">Day</th>
+                            <th scope="col" class="px-3 py-2">Workout</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for day in ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"] %}
+                            <tr class="border-b border-gray-200">
+                                <th scope="row" class="px-3 py-2 font-medium">{{ day }}</th>
+                                <td class="px-3 py-2">
+                                    <label for="workout-{{ day|lower }}" class="sr-only">{{ day }} workout</label>
+                                    <select id="workout-{{ day|lower }}" name="workout_{{ day|lower }}"
+                                            class="w-full rounded border border-gray-300 px-3 py-2">
+                                        <option value="">Rest day / no workout</option>
+                                        <option value="running" {% if selected_workouts.get(day|lower) == "running" %}selected{% endif %}>Running</option>
+                                        <option value="weights" {% if selected_workouts.get(day|lower) == "weights" %}selected{% endif %}>Weight training</option>
+                                        <option value="yoga" {% if selected_workouts.get(day|lower) == "yoga" %}selected{% endif %}>Yoga</option>
+                                    </select>
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+
+            <button type="submit"
+                    class="mt-6 rounded bg-green-700 px-5 py-3 font-semibold text-white hover:bg-green-800">
+                {% if plan %}Update plan{% else %}Save plan{% endif %}
+            </button>
+        </form>
+    </div>
 {% endblock %}

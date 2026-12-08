@@ -2,7 +2,7 @@ from flask import Flask, render_template, redirect, url_for, request, flash, ses
 from werkzeug.security import generate_password_hash, check_password_hash
 from sqlalchemy.exc import IntegrityError
 from config import Config
-from models import User, db
+from models import User, WorkoutDay, WorkoutPlan, db
 
 app = Flask(__name__)
 app.config.from_object(Config)
@@ -78,13 +78,58 @@ def login():
             session["username"] = user.username 
             return redirect(url_for("index"))
 
-
+        flash("Invalid username or password.")
 
     return render_template('login.html')
 
-@app.route('/plans')
+@app.route('/plans', methods=['GET', 'POST'])
 def plans():
-    return render_template('plans.html')
+    user_id = session.get("user_id")
+    if user_id is None or db.session.get(User, user_id) is None:
+        session.clear()
+        flash("Please log in to create and view workout plans.")
+        return redirect(url_for("login"))
+
+    weekdays = ("Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday")
+    workouts = {"running", "weights", "yoga"}
+    plan = WorkoutPlan.query.filter_by(user_id=user_id).order_by(WorkoutPlan.id.desc()).first()
+
+    if request.method == "POST":
+        name = request.form.get("name", "").strip()
+        if not name or len(name) > 100:
+            flash("Enter a plan name between 1 and 100 characters.")
+            return redirect(url_for("plans"))
+
+        selected_days = []
+        for day in weekdays:
+            workout = request.form.get(f"workout_{day.lower()}", "")
+            if workout and workout not in workouts:
+                flash("Choose a valid workout for each selected day.")
+                return redirect(url_for("plans"))
+            if workout:
+                selected_days.append(WorkoutDay(day=day, workout=workout))
+
+        if not selected_days:
+            flash("Choose at least one workout before saving your plan.")
+            return redirect(url_for("plans"))
+
+        if plan is None:
+            plan = WorkoutPlan(name=name, user_id=user_id)
+        else:
+            plan.name = name
+            plan.days.clear()
+        plan.days.extend(selected_days)
+        db.session.add(plan)
+        db.session.commit()
+        flash("Your plan has been saved.")
+        return redirect(url_for("plans"))
+
+    selected_workouts = {day.day.lower(): day.workout for day in plan.days} if plan else {}
+    return render_template(
+        "plans.html",
+        plan=plan,
+        selected_workouts=selected_workouts,
+    )
 
 @app.route('/memberships')
 def memberships():
@@ -97,6 +142,12 @@ def social():
 @app.route('/purchase')
 def purchase():
     return render_template('purchase.html')
+
+@app.route("/logout", methods=["POST"])
+def logout():
+    session.clear()
+    flash("You have been logged out.")
+    return redirect(url_for("login"))
 
 if __name__ == '__main__':
     app.run(debug=True)

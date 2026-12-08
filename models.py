@@ -16,7 +16,7 @@ class User(db.Model):
     is_premium = db.Column(db.Boolean, default=False)
     created_at = db.Column(db.DateTime, default=datetime.utcnow)
     membership = db.relationship("Memberships", backref="user")
-    plans = db.relationship("WorkoutPlan", backref="user")
+    plan = db.relationship("WorkoutPlan", backref="user", uselist=False)
 
 class Memberships(db.Model):
     __tablename__ = "memberships"
@@ -31,4 +31,22 @@ class WorkoutPlan(db.Model):
     __tablename__ = "workout_plans"
     id = db.Column(db.Integer, primary_key=True)
     name = db.Column(db.String(100), nullable=False)
-    user_id = db.Column(db.Integer, db.ForeignKey("users.id"), nullable=False)
+    user_id = db.Column(db.Integer, db.ForeignKey("users.id"), nullable=False, unique=True)
+    days = db.relationship(
+        "WorkoutDay",
+        back_populates="plan",
+        cascade="all, delete-orphan",
+        order_by="WorkoutDay.id",
+    )
+
+class WorkoutDay(db.Model):
+    __tablename__ = "workout_days"
+    __table_args__ = (
+        db.UniqueConstraint("plan_id", "day", name="uq_workout_day_per_plan"),
+    )
+
+    id = db.Column(db.Integer, primary_key=True)
+    plan_id = db.Column(db.Integer, db.ForeignKey("workout_plans.id"), nullable=False)
+    day = db.Column(db.String(9), nullable=False)
+    workout = db.Column(db.String(50), nullable=False)
+    plan = db.relationship("WorkoutPlan", back_populates="days")

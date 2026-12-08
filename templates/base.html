@@ -28,11 +28,27 @@
                 <a href="{{ url_for('login') }}" class="text-gray-700 hover:text-blue-600 font-medium transition"> Login</a> 
                 <a href="{{ url_for('signup') }}" class="bg-blue-600 text-white px-5 py-2 rounded-lg font-medium hover:bg-blue-700 transition"> Sign Up</a> 
                 {% endif %}
+                {% if session.get('user_id') %}
+                <form action="{{ url_for('logout') }}" method="post">
+                    <button type="submit" class="hover:underline">Logout</button>
+                </form>
+                {% endif %}
             </div> 
         </div> 
     </nav> 
 <!-- main content section of the website -->
     <section class="container mx-auto py-8 flex justify-center items-center">
+        {% with messages = get_flashed_messages() %}
+            {% if messages %}
+                <div class="absolute top-32 w-full max-w-4xl px-4" role="status">
+                    {% for message in messages %}
+                        <div class="mb-2 rounded border border-green-700 bg-green-50 p-3 text-green-800">
+                            {{ message }}
+                        </div>
+                    {% endfor %}
+                </div>
+            {% endif %}
+        {% endwith %}
         {% block content %}{% endblock %}
     </section>
     <div class="container mx-auto px-8 py-4 border border-black">
