@@ -9,17 +9,23 @@
         <div class="w-25 h-50 mx-16 rounded-lg shadow-md bg-tokaGreen">
             <p>Click to view membership options.</p>
             <br>
-            <button class="bg-tokaButton border border-white">Click Me</button>
+            <form action="{{ url_for('memberships') }}">
+                <button class="bg-tokaButton border border-white" type="submit">Go</button>
+            </form>
         </div>
         <div class="w-25 h-50 mx-16 rounded-lg shadow-md bg-tokaGreen">
             <p>Do you want to plan on losing weight? Click here to start create custom workout and eating plans</p>
             <br>
-            <button class="bg-tokaButton border border-white">Click Me</button>
+            <form action="{{ url_for('plans') }}">
+                <button class="bg-tokaButton border border-white" type="submit">Go</button>
+            </form>
         </div>
         <div class="w-25 h-50 mx-16 rounded-lg shadow-md bg-tokaGreen">
             <p>Do you wanna know stuff? Click here to check out our guides.</p>
             <br>
-            <button class="bg-tokaButton border border-white">Click Me</button>
+            <form action="{{ url_for('memberships') }}">
+                <button class="bg-tokaButton border border-white" type="submit">Go</button>
+            </form>
         </div>
     </div>
 {% endblock %}
