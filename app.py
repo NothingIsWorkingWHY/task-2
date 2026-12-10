@@ -147,6 +147,10 @@ def guides():
 def test():
     return render_template('test.html')
 
+@app.route('/runningadvice')
+def runningadvice():
+    return render_template('runningadvice.html')
+
 @app.route("/logout", methods=["POST"])
 def logout():
     session.clear()
