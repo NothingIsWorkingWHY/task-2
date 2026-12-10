@@ -5,14 +5,17 @@
 {% block header %}Guides{% endblock %}
 
 {% block content %}
-    <section class="bg-gray-900 h-full w-1/2 left-0">
-        <nav>
-            <ul>
-                <li><a href="{{ url_for('social') }}" target="iframe_a">Social</a></li>
-            </ul>
-        </nav>
-    </section>
-    <article class="bg-tokaWhite h-full w-75 right-0">
-        <iframe src="{{ url_for('test') }}" name="iframe_a" title="Iframe Example" class="w-full h-full"></iframe>
-    </article>
+    <div class="flex w-full">
+        <section class="bg-tokaLightGray h-full w-1/4">
+            <nav>
+                <ul>
+                    <li><a href="{{ url_for('social') }}" target="iframe_a">Social</a></li>
+                </ul>
+            </nav>
+        </section>
+        <article class="bg-tokaWhite h-full w-3/4">
+            <iframe src="{{ url_for('test') }}" name="iframe_a" title="Iframe Example" class="w-full h-full"></iframe>
+        </article>
+    </div>
 {% endblock %}
+
