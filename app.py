@@ -151,6 +151,10 @@ def test():
 def runningadvice():
     return render_template('runningadvice.html')
 
+@app.route('/weightsadvice')
+def weightsadvice():
+    return render_template('weightsadvice.html')
+
 @app.route("/logout", methods=["POST"])
 def logout():
     session.clear()
