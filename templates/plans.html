@@ -49,10 +49,17 @@
                 </table>
             </div>
 
-            <button type="submit"
-                    class="mt-6 rounded bg-green-700 px-5 py-3 font-semibold text-white hover:bg-green-800">
-                {% if plan %}Update plan{% else %}Save plan{% endif %}
-            </button>
+            {% if can_save_plan %}
+                <button type="submit"
+                        class="mt-6 rounded bg-green-700 px-5 py-3 font-semibold text-white hover:bg-green-800">
+                    {% if plan %}Update plan{% else %}Save plan{% endif %}
+                </button>
+            {% else %}
+                <a href="{{ url_for('memberships') }}"
+                   class="mt-6 inline-block rounded bg-green-700 px-5 py-3 font-semibold text-white hover:bg-green-800">
+                    Get a Workout or Ultimate membership to save your plan
+                </a>
+            {% endif %}
         </form>
     </div>
 {% endblock %}

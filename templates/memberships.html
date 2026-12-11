@@ -1,26 +1,32 @@
 {% extends "base.html" %}
 
-{% block title %}Plans{% endblock %}
+{% block title %}Memberships{% endblock %}
 
-{% block header %}Plans{% endblock %}
+{% block header %}Memberships{% endblock %}
 <!-- main content of page where memberships are sold, no content so far -->
 {% block content %}
-    <div class="container mx-auto px-4 py-8 rounded-lg shadow-md bg-white">
+    <div class="membership-card container mx-auto px-4 py-8 rounded-lg shadow-md bg-white">
         <h1>Guides Membership</h1>
         <p>Purchase the guides membership to get access to extra guides about healthy eating, nutrition and workouts.</p>
         <p class="text-2xl">£7.99</p>
-        <button class="bg-tokaButton">Buy</button>
+        <form action="{{ url_for('purchase_membership', category='guides') }}" method="post">
+            <button type="submit" class="bg-tokaButton">Activate Guides Membership (demo)</button>
+        </form>
     </div>
-    <div class="container mx-auto px-4 py-8 rounded-lg shadow-md bg-white">
+    <div class="membership-card container mx-auto px-4 py-8 rounded-lg shadow-md bg-white">
         <h1>Workout Membership</h1>
         <p>Want to create and save custom workouts? Purchase the workout membershp to start planning your workouts.</p>
         <p class="text-2xl">£12.99</p>
-        <button class="bg-tokaButton">Buy</button>
+        <form action="{{ url_for('purchase_membership', category='workout') }}" method="post">
+            <button type="submit" class="bg-tokaButton">Activate Workout Membership (demo)</button>
+        </form>
     </div>
-    <div class="container mx-auto px-4 py-8 rounded-lg shadow-md bg-white">
+    <div class="membership-card container mx-auto px-4 py-8 rounded-lg shadow-md bg-white">
         <h1>Ultimate Membership</h1>
         <p>Do you want access to dozens of guides and workout plan creation? Purchase the ultimate membership now.</p>
         <p class="text-2xl">£17.99</p>
-        <button class="bg-tokaButton">Buy</button>
+        <form action="{{ url_for('purchase_membership', category='ultimate') }}" method="post">
+            <button type="submit" class="bg-tokaButton">Activate Ultimate Membership (demo)</button>
+        </form>
     </div>
 {% endblock %}

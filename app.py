@@ -1,8 +1,8 @@
-from flask import Flask, render_template, redirect, url_for, request, flash, session
+from flask import Flask, abort, render_template, redirect, url_for, request, flash, session
 from werkzeug.security import generate_password_hash, check_password_hash
 from sqlalchemy.exc import IntegrityError
 from config import Config
-from models import User, WorkoutDay, WorkoutPlan, db
+from models import Memberships, User, WorkoutDay, WorkoutPlan, db
 
 app = Flask(__name__)
 app.config.from_object(Config)
@@ -10,6 +10,20 @@ db.init_app(app)
 
 with app.app_context():
     db.create_all()
+
+MEMBERSHIP_PLANS = {
+    "guides": "Guides Membership",
+    "workout": "Workout Membership",
+    "ultimate": "Ultimate Membership",
+}
+
+
+def has_membership(user_id, *categories):
+    return Memberships.query.filter(
+        Memberships.user_id == user_id,
+        Memberships.is_paid.is_(True),
+        Memberships.category.in_(categories),
+    ).first() is not None
 
 
 @app.route('/')
@@ -95,6 +109,10 @@ def plans():
     plan = WorkoutPlan.query.filter_by(user_id=user_id).order_by(WorkoutPlan.id.desc()).first()
 
     if request.method == "POST":
+        if not has_membership(user_id, "workout", "ultimate"):
+            flash("A Workout or Ultimate membership is required to save a plan.")
+            return redirect(url_for("memberships"))
+
         name = request.form.get("name", "").strip()
         if not name or len(name) > 100:
             flash("Enter a plan name between 1 and 100 characters.")
@@ -129,11 +147,45 @@ def plans():
         "plans.html",
         plan=plan,
         selected_workouts=selected_workouts,
+        can_save_plan=has_membership(user_id, "workout", "ultimate"),
     )
 
 @app.route('/memberships')
 def memberships():
     return render_template('memberships.html')
+
+@app.route('/memberships/purchase/<category>', methods=['POST'])
+def purchase_membership(category):
+    user_id = session.get("user_id")
+    user = db.session.get(User, user_id) if user_id is not None else None
+    if user is None:
+        session.clear()
+        flash("Please log in before activating a membership.")
+        return redirect(url_for("login"))
+
+    title = MEMBERSHIP_PLANS.get(category)
+    if title is None:
+        abort(404)
+
+    membership = Memberships.query.filter_by(
+        user_id=user_id,
+        category=category,
+    ).first()
+    if membership is None:
+        membership = Memberships(
+            user_id=user_id,
+            category=category,
+            title=title,
+            is_paid=True,
+        )
+    else:
+        membership.title = title
+        membership.is_paid = True
+
+    db.session.add(membership)
+    db.session.commit()
+    flash(f"{title} purchased.")
+    return redirect(url_for("memberships"))
 
 @app.route('/social')
 def social():
@@ -141,7 +193,14 @@ def social():
 
 @app.route('/guides')
 def guides():
-    return render_template('guides.html')
+    user_id = session.get("user_id")
+    can_view_paid_guides = user_id is not None and has_membership(
+        user_id, "guides", "ultimate"
+    )
+    return render_template(
+        'guides.html',
+        can_view_paid_guides=can_view_paid_guides,
+    )
 
 @app.route('/test')
 def test():
@@ -153,6 +212,15 @@ def runningadvice():
 
 @app.route('/weightsadvice')
 def weightsadvice():
+    user_id = session.get("user_id")
+    user = db.session.get(User, user_id) if user_id is not None else None
+    if user is None:
+        session.clear()
+        flash("Please log in to view this guide.")
+        return redirect(url_for("login"))
+    if not has_membership(user_id, "guides", "ultimate"):
+        flash("A Guides or Ultimate membership is required to view this guide.")
+        return redirect(url_for("memberships"))
     return render_template('weightsadvice.html')
 
 @app.route("/logout", methods=["POST"])

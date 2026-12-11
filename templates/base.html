@@ -72,14 +72,20 @@
         function applySetting(setting) {
             page.classList.remove(
                 "bg-tokaWhite", "bg-black", "bg-gray-900",
-                "text-black", "text-white"
+                "text-black", "text-white", "[&_*]:!text-white",
+                "[&_.membership-card]:!bg-gray-800"
             );
 
             header.classList.remove("bg-tokaGreen", "bg-black", "bg-white", "text-black", "text-white");
             nav.classList.remove("bg-white", "bg-black", "bg-gray-900", "text-gray-700", "text-white");
 
             if (setting === "dark") {
-                page.classList.add("bg-gray-900", "text-white");
+                page.classList.add(
+                    "bg-gray-900",
+                    "text-white",
+                    "[&_*]:!text-white",
+                    "[&_.membership-card]:!bg-gray-800"
+                );
                 header.classList.add("bg-black", "text-white");
                 nav.classList.add("bg-gray-900", "text-white");
             } else if (setting === "contrast") {

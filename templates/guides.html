@@ -10,7 +10,11 @@
             <nav>
                 <ul>
                     <li><a href="{{ url_for('runningadvice') }}" target="iframe_a">Running Advice</a></li>
-                    <li><a href="{{url_for('weightsadvice') }}" target=iframe_a>Weight Training Advice</a></li>
+                    {% if can_view_paid_guides %}
+                        <li><a href="{{ url_for('weightsadvice') }}" target="iframe_a">Weight Training Advice</a></li>
+                    {% else %}
+                        <li><a href="{{ url_for('memberships') }}">Weight Training Advice (Guides membership)</a></li>
+                    {% endif %}
                 </ul>
             </nav>
         </section>
